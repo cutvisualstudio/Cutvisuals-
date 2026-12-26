@@ -986,7 +986,7 @@ tr.style.setProperty("--d",Math.round(total*cw/45)+"s");
 var stripOn=true,vis=new Set();
 function playCard(c){var v=c.querySelector("video");if(v){var p=v.play();if(p&&p.catch)p.catch(function(){});return}
 var id=c.dataset.id;v=document.createElement("video");
-v.src="videos/"+id+".mp4";v.muted=true;v.defaultMuted=true;v.autoplay=true;v.loop=true;v.playsInline=true;v.preload="metadata";v.disableRemotePlayback=true;
+v.src=id+".mp4";v.muted=true;v.defaultMuted=true;v.autoplay=true;v.loop=true;v.playsInline=true;v.preload="metadata";v.disableRemotePlayback=true;
 v.setAttribute("muted","");v.setAttribute("playsinline","");v.setAttribute("disablePictureInPicture","");v.setAttribute("aria-hidden","true");
 function go(){v.classList.add("on");if(stripOn&&!document.hidden){var p=v.play();if(p&&p.catch)p.catch(function(){})}}
 v.addEventListener("loadeddata",go);v.addEventListener("canplay",go);
