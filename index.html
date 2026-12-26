@@ -973,28 +973,25 @@ function card(a,dup){var id=a.getAttribute("data-yt"),im=a.querySelector("img"),
 var c=document.createElement("span");c.className="vc";c.dataset.id=id;
 if(im){var i=document.createElement("img");i.src=im.src;i.alt="";i.decoding="async";c.appendChild(i)}else{var th=a.querySelector(".thumb");if(th&&th.style.background)c.style.background=th.style.background;var l=document.createElement("span");l.className="vt";l.textContent=t;c.appendChild(l)}
 var o=document.createElement("span");o.className="vo";c.appendChild(o);c.setAttribute("role","img");c.setAttribute("aria-label",t);if(dup)c.setAttribute("aria-hidden","true");return c}
-for(var u=[],seen={},i=0;i<src.length;i++){var vid=src[i].getAttribute("data-yt");if(vid&&!seen[vid]){seen[vid]=1;u.push(src[i])}}
+for(var u=[],seen={},i=0;i<src.length&&u.length<5;i++){var vid=src[i].getAttribute("data-yt");if(vid&&!seen[vid]){seen[vid]=1;u.push(src[i])}}
 src=u;n=src.length;if(!n){s.hidden=true;return}
 k=Math.max(1,Math.ceil(vw*1.3/(n*cw)));total=n*k;
-var seq=[],lastId="";
-for(var b=0;b<k;b++){var pool=src.slice();for(var p=pool.length-1;p>0;p--){var q=Math.floor(Math.random()*(p+1)),tmp=pool[p];pool[p]=pool[q];pool[q]=tmp}
-if(pool.length>1&&pool[0].getAttribute("data-yt")===lastId){var sw=pool[0];pool[0]=pool[1];pool[1]=sw}
-if(b===k-1&&pool.length>1&&seq.length&&pool[pool.length-1].getAttribute("data-yt")===seq[0].getAttribute("data-yt")){var t0=pool[pool.length-1];pool[pool.length-1]=pool[pool.length-2];pool[pool.length-2]=t0;if(pool.length>2&&pool[0].getAttribute("data-yt")===lastId){var t1=pool[0];pool[0]=pool[1];pool[1]=t1}}
-for(var p=0;p<pool.length;p++){seq.push(pool[p]);lastId=pool[p].getAttribute("data-yt")}}
-for(var r=0;r<2;r++)for(var j=0;j<seq.length;j++)tr.appendChild(card(seq[j],r==1));
+for(var r=0;r<2;r++)for(var j=0;j<total;j++){var el=card(src[j%n],r==1);el.dataset.idx=r*total+j;tr.appendChild(el)}
 tr.style.setProperty("--d",Math.round(total*cw/45)+"s");
 var stripOn=true,vis=new Set();
 function playCard(c){var v=c.querySelector("video");if(v){var p=v.play();if(p&&p.catch)p.catch(function(){});return}
-var id=c.dataset.id;v=document.createElement("video");
-v.src=id+".mp4";v.muted=true;v.defaultMuted=true;v.autoplay=true;v.loop=true;v.playsInline=true;v.preload="metadata";v.disableRemotePlayback=true;
+var id=c.dataset.id,idx=parseInt(c.dataset.idx||"0",10),cnt=Math.max(1,tr.children.length);v=document.createElement("video");
+v.src=id+".mp4";v.muted=true;v.defaultMuted=true;v.autoplay=true;v.loop=true;v.playsInline=true;v.preload="auto";v.disableRemotePlayback=true;
 v.setAttribute("muted","");v.setAttribute("playsinline","");v.setAttribute("disablePictureInPicture","");v.setAttribute("aria-hidden","true");
-function go(){v.classList.add("on");if(stripOn&&!document.hidden){var p=v.play();if(p&&p.catch)p.catch(function(){})}}
-v.addEventListener("loadeddata",go);v.addEventListener("canplay",go);
+var pRun=function(){if(stripOn&&!document.hidden){var p=v.play();if(p&&p.catch)p.catch(function(){})}};
+v.addEventListener("loadedmetadata",function(){if(v.dataset.seeked)return;v.dataset.seeked="1";if(isFinite(v.duration)&&v.duration>1){try{v.currentTime=((idx%cnt)/cnt)*(v.duration-.5)}catch(e){}}});
+function go(){v.classList.add("on");pRun()}
+v.addEventListener("loadeddata",go);v.addEventListener("canplay",go);v.addEventListener("seeked",pRun);
 c.insertBefore(v,c.querySelector(".vo"));go()}
 function pauseCard(c){var v=c.querySelector("video");if(v)v.pause()}
 function sync(){tr.style.animationPlayState=(stripOn&&!document.hidden)?"":"paused";if(stripOn&&!document.hidden)vis.forEach(playCard);else[].forEach.call(tr.children,pauseCard)}
 var cio=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){vis.add(e.target);if(stripOn&&!document.hidden)playCard(e.target)}else{vis.delete(e.target);pauseCard(e.target)}})},{root:s,rootMargin:"0px 240px"});
-[].forEach.call(tr.children,function(c){cio.observe(c)});
+[].forEach.call(tr.children,function(c,idx){cio.observe(c);if(idx<n)playCard(c)});
 var sio=new IntersectionObserver(function(es){stripOn=es[0].isIntersecting;sync()},{rootMargin:"300px 0px"});
 sio.observe(s);
 document.addEventListener("visibilitychange",sync)
